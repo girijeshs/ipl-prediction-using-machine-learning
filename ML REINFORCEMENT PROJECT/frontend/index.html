@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cricket Match Winner Predictor</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #e74c3c;
+            --accent: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5276, #2980b9);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            background: var(--primary);
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T50,90 T30,70 T10,50 T30,30" fill="none" stroke="white" stroke-width="2"/></svg>') repeat;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.3);
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        select option {
+            background: var(--primary);
+            color: white;
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            border-left: 4px solid var(--success);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.success {
+            border-left-color: var(--success);
+        }
+        
+        .result.error {
+            border-left-color: var(--secondary);
+        }
+        
+        .winner-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .confidence {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .error-text {
+            color: #ff6b6b;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .cricket-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2><i class="fas fa-cricket cricket-icon"></i>Cricket Match Winner Predictor</h2>
+            <p class="subtitle">Enter match details to predict the winner</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="predictForm">
+                <div class="input-group">
+                    <i class="fas fa-flag input-icon"></i>
+                    <input name="team1" placeholder="Team 1" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-flag input-icon"></i>
+                    <input name="team2" placeholder="Team 2" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-trophy input-icon"></i>
+                    <input name="toss_winner" placeholder="Toss Winner" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-exchange-alt input-icon"></i>
+                    <input name="toss_decision" placeholder="Toss Decision (bat/field)" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-map-marker-alt input-icon"></i>
+                    <input name="venue" placeholder="Venue" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-city input-icon"></i>
+                    <input name="city" placeholder="City" required>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-calendar-alt input-icon"></i>
+                    <input name="Season" placeholder="Season (e.g., 2023)" required>
+                </div>
+                
+                <button type="submit">
+                    <i class="fas fa-trophy"></i> Predict Winner
+                </button>
+            </form>
+            
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {};
+            for (let el of form.elements) {
+                if (el.name) data[el.name] = el.value;
+            }
+            
+            // Show loading state
+            const button = form.querySelector('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+            button.disabled = true;
+            
+            // Simulate API call with timeout (replace with actual fetch call)
+            setTimeout(async () => {
+                try {
+                    // This is a simulation - replace with actual fetch call
+                    const res = await fetch('/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const out = await res.json();
+                    
+                    const resultDiv = document.getElementById('result');
+                    if (out.predicted_winner) {
+                        resultDiv.innerHTML = `
+                            <div class="winner-text">Predicted Winner: ${out.predicted_winner}</div>
+                            <div class="confidence">Confidence: ${(out.confidence * 100).toFixed(2)}%</div>
+                        `;
+                        resultDiv.className = 'result success';
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="error-text">${out.error}</div>
+                            ${out.options ? '<div class="options">Options: ' + out.options.join(', ') + '</div>' : ''}
+                        `;
+                        resultDiv.className = 'result error';
+                    }
+                    resultDiv.style.display = 'block';
+                } catch (error) {
+                    const resultDiv = document.getElementById('result');
+                    resultDiv.innerHTML = `
+                        <div class="error-text">Network error. Please try again.</div>
+                    `;
+                    resultDiv.className = 'result error';
+                    resultDiv.style.display = 'block';
+                } finally {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            }, 1000);
+        };
+    </script>
+</body>
+</html>`
